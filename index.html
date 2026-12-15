@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Internship Programme Schedule</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth button micro-interactions */
+    .btn-motion {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-motion:hover:not(:disabled) {
+      transform: translateY(-1px) scale(1.01);
+    }
+    .btn-motion:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* Page transition animation */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Print Styles for Direct A4 PDF / Printer Output */
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-a4-container {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #print-a4-image {
+        width: 100% !important;
+        height: auto !important;
+        display: block !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-900">
+
+  <!-- Toast / Inline Notification Banner -->
+  <div id="toast-box" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 transition-all">
+    <span id="toast-icon"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- A4 Image Ready & Guaranteed Download Modal (Works even in strict sandboxed iframes/webviews) -->
+  <div id="a4-preview-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden animate-view">
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold tracking-tight">A4 Printout PNG Ready (2480 &times; 3508 px)</h3>
+          <p class="text-[11px] text-slate-300">High-contrast print edition &bull; Click Download PNG or right-click / long-press image to Save</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a
+            id="modal-direct-download-link"
+            href="#"
+            download="Internship-Programme-Schedule-A4.png"
+            class="btn-motion inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Save PNG</span>
+          </a>
+          <button
+            type="button"
+            id="modal-print-now-btn"
+            class="btn-motion inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold"
+          >
+            <span>Print</span>
+          </button>
+          <button
+            type="button"
+            id="a4-modal-close-btn"
+            class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800"
+            title="Close Preview"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-auto bg-slate-200/80 p-3 sm:p-6 flex justify-center items-start">
+        <img
+          id="a4-preview-img"
+          alt="A4 Printable Schedule Report"
+          class="w-full max-w-[680px] h-auto bg-white shadow-xl border border-slate-300 rounded-sm"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Inline Modal for Marking a Specific Day Row as Holiday -->
+  <div id="holiday-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5 animate-view">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">Mark Date as Holiday</h3>
+        <button type="button" id="modal-close-x" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">
+        Selected Date: <strong id="modal-date-label" class="text-slate-800">--</strong><br />
+        <span class="text-amber-700 font-medium">Schedule will automatically extend by +1 working day.</span>
+      </p>
+      <form id="modal-holiday-form" class="space-y-3">
+        <div>
+          <label for="modal-holiday-name" class="block text-xs font-semibold text-slate-700 mb-1">Holiday Name</label>
+          <input
+            type="text"
+            id="modal-holiday-name"
+            placeholder="e.g., Independence Day"
+            maxlength="45"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="modal-cancel-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm">
+            Confirm Holiday
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <main class="no-print flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9">
+
+    <!-- Top Brand Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-600/20 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Internship Programme Schedule</h1>
+          <p class="text-xs text-slate-500">Basic, Standard &amp; Advance Batch Planner</p>
+        </div>
+      </div>
+
+      <!-- Step Indicator Pill -->
+      <div id="step-badge" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+        Step 1 of 2 &bull; Configure Plans
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 1: SCHEDULE SETUP VIEW (1 PLAN OR 3 PLANS IN 1)      -->
+    <!-- ========================================================= -->
+    <section id="page-setup" class="animate-view max-w-4xl mx-auto space-y-5">
+
+      <!-- Mode Switcher Card: Single Plan vs 3 Plans in 1 Report -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Configure Internship Schedule</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Choose Start Date or Course End Date, select plan tier, or combine all 3 plans in 1 A4 report.</p>
+          </div>
+
+          <!-- Report Mode Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start sm:self-auto">
+            <button
+              type="button"
+              id="btn-mode-single"
+              class="btn-motion px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm"
+            >
+              Single Plan
+            </button>
+            <button
+              type="button"
+              id="btn-mode-multi"
+              class="btn-motion px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900"
+            >
+              3 Plans in 1 Report
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Plan Quick Helper Bar (Visible in 3-Plan mode) -->
+        <div id="multi-plan-toolbar" class="hidden mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs text-slate-600">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>Configure up to <strong>3 Plans</strong> below (Basic, Standard, Advance).</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-sync-dates-3"
+              class="btn-motion inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 text-xs font-bold"
+            >
+              <span>Sync Plan 1 Date &amp; Anchor to All</span>
+            </button>
+            <button
+              type="button"
+              id="btn-autofill-3"
+              class="btn-motion inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span>Reset Basic / Standard / Advance</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Plan Configuration Cards Container -->
+      <form id="setup-form" class="space-y-4" novalidate>
+        <div id="plans-config-container" class="space-y-4">
+          <!-- Rendered dynamically via JS for Plan 1 (and Plan 2, Plan 3 when in Multi mode) -->
+        </div>
+
+        <!-- Primary CTA -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            class="btn-motion w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2"
+          >
+            <span>Generate Internship Report</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 2: PLAN DETAILS & INTERACTIVE HOLIDAY MANAGER        -->
+    <!-- ========================================================= -->
+    <section id="page-details" class="hidden animate-view space-y-5">
+
+      <!-- Top Navigation & Export Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <button
+          type="button"
+          id="btn-back"
+          class="btn-motion inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm"
+        >
+          <span>&larr; Back to Setup</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <!-- Print / Save PDF Button -->
+          <button
+            type="button"
+            id="btn-print"
+            title="Print or Save as PDF"
+            class="btn-motion inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span class="hidden sm:inline">Print A4</span>
+          </button>
+
+          <!-- Primary Download A4 PNG Button -->
+          <button
+            type="button"
+            id="btn-download-a4"
+            class="btn-motion flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <svg id="download-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <svg id="download-spinner" class="hidden animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span id="download-btn-text">Download A4 Image (PNG)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Holiday Manager Panel -->
+      <div class="bg-white rounded-2xl border border-amber-200/90 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 text-amber-700 text-xs font-extrabold">&#9733;</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Holiday Manager (Auto-Adjusts Schedule)</h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+              Add a holiday below or click <span class="font-semibold text-amber-700">+ Holiday</span> on any day row. Start-anchored plans extend End Date by +1 day; End-anchored plans shift Start Date earlier by 1 day.
+            </p>
+          </div>
+
+          <!-- Quick Add Holiday Form -->
+          <form id="add-holiday-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            <input
+              type="date"
+              id="holiday-date-input"
+              required
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+            />
+            <input
+              type="text"
+              id="holiday-name-input"
+              placeholder="Holiday Name (e.g., Independence Day)"
+              maxlength="45"
+              required
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs sm:text-sm min-w-[210px] focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
+            />
+            <button
+              type="submit"
+              class="btn-motion px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-sm shrink-0"
+            >
+              + Add Holiday
+            </button>
+          </form>
+        </div>
+
+        <!-- Active Holidays List Chips -->
+        <div id="holidays-chips-wrapper" class="hidden mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 mr-1">Marked Holidays:</span>
+          <div id="holidays-chips-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- On-Screen Report Preview Container -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Formal Report Banner -->
+        <div class="p-5 sm:p-7 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-indigo-50/40">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-100/80 px-2.5 py-0.5 rounded-md mb-1.5">
+                Official Batch Schedule
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                INTERNSHIP PROGRAMME SCHEDULE
+              </h2>
+            </div>
+            <div id="report-summary-badge" class="text-xs font-semibold text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200 self-start sm:self-auto">
+              1 Active Plan
+            </div>
+          </div>
+        </div>
+
+        <!-- Plans Grid (1 col for 1 plan, 2 cols for 2 plans, 3 cols on desktop for 3 plans) -->
+        <div id="report-plans-grid" class="p-5 sm:p-7 grid grid-cols-1 gap-6">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Report Card Footer -->
+        <div class="px-5 sm:px-7 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+          <span>Internship Programme Schedule &bull; A4 Report</span>
+          <span class="font-bold text-slate-800">Made by Darpan Sukla</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- App Global Footer -->
+  <footer class="no-print w-full py-5 px-4 text-center border-t border-slate-200/70 bg-white">
+    <p class="text-xs sm:text-sm font-medium text-slate-500">
+      Made by <span class="font-bold text-slate-800">Darpan Sukla</span>
+    </p>
+  </footer>
+
+  <!-- Hidden Print Image Container for Browser Print A4 -->
+  <div id="print-a4-container" class="hidden">
+    <img id="print-a4-image" alt="Internship Programme Schedule A4 Report" />
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'internship_programme_schedule_v4';
+      const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      // Helper: Format Date to YYYY-MM-DD in local timezone
+      function toISODateString(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // Helper: Parse YYYY-MM-DD safely at noon
+      function parseLocalDate(isoStr) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      }
+
+      // Helper: Upcoming Monday
+      function getUpcomingMonday() {
+        const today = new Date();
+        const day = today.getDay();
+        const diff = day === 0 ? 1 : (day === 1 ? 0 : 8 - day);
+        const target = new Date(today.getFullYear(), today.getMonth(), today.getDate() + diff, 12, 0, 0);
+        return toISODateString(target);
+      }
+
+      // Helper: Date N weeks ahead for default Course End Date
+      function getDefaultEndDate(startIso, weeksAhead = 6) {
+        const dt = parseLocalDate(startIso);
+        dt.setDate(dt.getDate() + weeksAhead * 7);
+        return toISODateString(dt);
+      }
+
+      // Helper: Format "07 Jun"
+      function formatDayMonth(date) {
+        const dd = String(date.getDate()).padStart(2, '0');
+        const mon = SHORT_MONTHS[date.getMonth()];
+        return `${dd} ${mon}`;
+      }
+
+      // Helper: Format "07 Jun 2026"
+      function formatFullDate(date) {
+        return `${formatDayMonth(date)} ${date.getFullYear()}`;
+      }
+
+      // Helper: Format "14 June 2027"
+      function formatLongDate(date) {
+        const dd = String(date.getDate()).padStart(2, '0');
+        const mon = FULL_MONTHS[date.getMonth()];
+        return `${dd} ${mon} ${date.getFullYear()}`;
+      }
+
+      // Preset metadata mapping:
+      // 20 days -> Basic Plan (all-combined)
+      // 35 days -> Standard Plan (last-5-weeks-combined: max 5 combined classes on last working day of final 5 weeks)
+      // 40 days -> Advance Plan (group-ab)
+      function getPresetMeta(preset) {
+        if (preset === '20') {
+          return {
+            title: 'Basic Plan',
+            pattern: 'all-combined',
+            days: 20,
+            capacityNote: 'Combined batch sessions (Groups A + B together)'
+          };
+        }
+        if (preset === '35') {
+          return {
+            title: 'Standard Plan',
+            pattern: 'last-5-weeks-combined',
+            days: 35,
+            capacityNote: 'Handles 160 to 180 students smoothly without any problem'
+          };
+        }
+        if (preset === '40') {
+          return {
+            title: 'Advance Plan',
+            pattern: 'group-ab',
+            days: 40,
+            capacityNote: 'Dedicated Group A & Group B alternating batch rotation'
+          };
+        }
+        return {
+          title: 'Custom Plan',
+          pattern: 'group-ab',
+          days: 25,
+          capacityNote: 'Custom internship batch schedule'
+        };
+      }
+
+      // Default 3-Plan factory
+      function createDefaultPlans(defaultStart) {
+        return [
+          {
+            id: 1,
+            enabled: true,
+            title: 'Basic Plan',
+            anchorType: 'start', // 'start' | 'end'
+            startDate: defaultStart,
+            endDate: getDefaultEndDate(defaultStart, 4),
+            mode: 'mon-sat',
+            daysPreset: '20',
+            customDays: 25,
+            pattern: 'all-combined',
+            capacityNote: 'Combined batch sessions (Groups A + B together)'
+          },
+          {
+            id: 2,
+            enabled: true,
+            title: 'Standard Plan',
+            anchorType: 'start',
+            startDate: defaultStart,
+            endDate: getDefaultEndDate(defaultStart, 6),
+            mode: 'mon-fri',
+            daysPreset: '35',
+            customDays: 30,
+            pattern: 'last-5-weeks-combined',
+            capacityNote: 'Handles 160 to 180 students smoothly without any problem'
+          },
+          {
+            id: 3,
+            enabled: true,
+            title: 'Advance Plan',
+            anchorType: 'start',
+            startDate: defaultStart,
+            endDate: getDefaultEndDate(defaultStart, 7),
+            mode: 'mon-sat',
+            daysPreset: '40',
+            customDays: 45,
+            pattern: 'group-ab',
+            capacityNote: 'Dedicated Group A & Group B alternating batch rotation'
+          }
+        ];
+      }
+
+      // Application State
+      let state = {
+        reportMode: 'single', // 'single' | 'multi'
+        plans: createDefaultPlans(getUpcomingMonday()),
+        holidays: {} // { 'YYYY-MM-DD': 'Holiday Name' }
+      };
+
+      // DOM References
+      const pageSetup = document.getElementById('page-setup');
+      const pageDetails = document.getElementById('page-details');
+      const stepBadge = document.getElementById('step-badge');
+
+      const btnModeSingle = document.getElementById('btn-mode-single');
+      const btnModeMulti = document.getElementById('btn-mode-multi');
+      const multiPlanToolbar = document.getElementById('multi-plan-toolbar');
+      const btnAutofill3 = document.getElementById('btn-autofill-3');
+      const btnSyncDates3 = document.getElementById('btn-sync-dates-3');
+      const plansConfigContainer = document.getElementById('plans-config-container');
+      const setupForm = document.getElementById('setup-form');
+
+      const btnBack = document.getElementById('btn-back');
+      const btnDownloadA4 = document.getElementById('btn-download-a4');
+      const btnPrint = document.getElementById('btn-print');
+      const downloadIcon = document.getElementById('download-icon');
+      const downloadSpinner = document.getElementById('download-spinner');
+      const downloadBtnText = document.getElementById('download-btn-text');
+
+      const addHolidayForm = document.getElementById('add-holiday-form');
+      const holidayDateInput = document.getElementById('holiday-date-input');
+      const holidayNameInput = document.getElementById('holiday-name-input');
+      const holidaysChipsWrapper = document.getElementById('holidays-chips-wrapper');
+      const holidaysChipsList = document.getElementById('holidays-chips-list');
+
+      const reportSummaryBadge = document.getElementById('report-summary-badge');
+      const reportPlansGrid = document.getElementById('report-plans-grid');
+
+      const holidayModal = document.getElementById('holiday-modal');
+      const modalDateLabel = document.getElementById('modal-date-label');
+      const modalHolidayForm = document.getElementById('modal-holiday-form');
+      const modalHolidayName = document.getElementById('modal-holiday-name');
+      const modalCloseX = document.getElementById('modal-close-x');
+      const modalCancelBtn = document.getElementById('modal-cancel-btn');
+      let modalTargetIso = '';
+
+      const a4PreviewModal = document.getElementById('a4-preview-modal');
+      const a4PreviewImg = document.getElementById('a4-preview-img');
+      const modalDirectDownloadLink = document.getElementById('modal-direct-download-link');
+      const modalPrintNowBtn = document.getElementById('modal-print-now-btn');
+      const a4ModalCloseBtn = document.getElementById('a4-modal-close-btn');
+
+      const toastBox = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+      let toastTimer = null;
+
+      function showToast(message, type = 'info') {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = message;
+        toastBox.className = 'no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 transition-all';
+
+        if (type === 'error') {
+          toastBox.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+          toastIcon.innerHTML = '&#9888;';
+        } else if (type === 'success') {
+          toastBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          toastIcon.innerHTML = '&#10003;';
+        } else {
+          toastBox.classList.add('bg-slate-900', 'border-slate-800', 'text-white');
+          toastIcon.innerHTML = '&#9432;';
+        }
+
+        toastBox.classList.remove('hidden');
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add('hidden');
+        }, 3400);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('localStorage save skipped:', err);
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.plans) && parsed.plans.length === 3) {
+              state.reportMode = parsed.reportMode === 'multi' ? 'multi' : 'single';
+              state.plans = parsed.plans.map((p, idx) => ({
+                ...createDefaultPlans(getUpcomingMonday())[idx],
+                ...p
+              }));
+              state.holidays = parsed.holidays && typeof parsed.holidays === 'object' ? parsed.holidays : {};
+            }
+          }
+        } catch (err) {
+          console.warn('localStorage load skipped:', err);
+        }
+      }
+
+      // =========================================================
+      // PAGE 1: RENDER PLAN CONFIGURATION CARDS
+      // =========================================================
+      function renderSetupCards() {
+        const isMulti = state.reportMode === 'multi';
+
+        // Update Mode Toggle Buttons
+        if (isMulti) {
+          btnModeMulti.className = 'btn-motion px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm';
+          btnModeSingle.className = 'btn-motion px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900';
+          multiPlanToolbar.classList.remove('hidden');
+        } else {
+          btnModeSingle.className = 'btn-motion px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm';
+          btnModeMulti.className = 'btn-motion px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900';
+          multiPlanToolbar.classList.add('hidden');
+        }
+
+        const visiblePlans = isMulti ? state.plans : [state.plans[0]];
+        plansConfigContainer.innerHTML = '';
+
+        visiblePlans.forEach((plan, index) => {
+          const isDisabled = isMulti && !plan.enabled;
+          const isEndAnchor = plan.anchorType === 'end';
+          const activeDateVal = isEndAnchor ? plan.endDate : plan.startDate;
+          const dt = activeDateVal ? parseLocalDate(activeDateVal) : null;
+          const dow = dt ? dt.getDay() : -1;
+
+          let warningText = '';
+          if (dow === 0) {
+            warningText = isEndAnchor
+              ? 'Selected End Date is Sunday. Course ends on the preceding working day.'
+              : 'Selected Start Date is Sunday. Counting starts from Monday.';
+          } else if (dow === 6 && plan.mode === 'mon-fri') {
+            warningText = isEndAnchor
+              ? 'Selected End Date is Saturday (off in Mon–Fri mode). Ends on Friday.'
+              : 'Selected Start Date is Saturday (off in Mon–Fri mode). Starts from Monday.';
+          }
+
+          const patternSummary = plan.pattern === 'all-combined'
+            ? 'Every working day: Combined Class 01, 02... (A + B)'
+            : plan.pattern === 'last-5-weeks-combined'
+              ? 'Strictly 5 Combined Classes on the last working day of the final 5 weeks • Group A / B rotation on all other days'
+              : 'Alternating Group A and Group B across all days';
+
+          const card = document.createElement('div');
+          card.className = `bg-white rounded-2xl border ${isDisabled ? 'border-slate-200 opacity-65' : 'border-slate-200/90'} shadow-sm p-5 sm:p-6 transition-opacity`;
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center">
+                  ${plan.id}
+                </span>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">
+                    ${isMulti ? `Plan ${plan.id}: ${escapeHtml(plan.title)}` : escapeHtml(plan.title)}
+                  </h3>
+                  <p class="text-[11px] text-slate-500">${patternSummary}</p>
+                </div>
+              </div>
+
+              ${isMulti ? `
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" data-action="toggle-enabled" data-idx="${index}" ${plan.enabled ? 'checked' : ''} class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" />
+                  <span class="text-xs font-semibold ${plan.enabled ? 'text-indigo-700' : 'text-slate-500'}">
+                    ${plan.enabled ? 'Included in Report' : 'Excluded'}
+                  </span>
+                </label>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 ${isDisabled ? 'pointer-events-none' : ''}">
+              <!-- Plan Tier / Total Working Days -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Choose Plan Tier &amp; Working Days</label>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${[
+                    { key: '20', top: '20 Days', sub: 'Basic' },
+                    { key: '35', top: '35 Days', sub: 'Standard' },
+                    { key: '40', top: '40 Days', sub: 'Advance' },
+                    { key: 'custom', top: 'Custom', sub: 'Days' }
+                  ].map((item) => {
+                    const active = plan.daysPreset === item.key;
+                    return `
+                      <button
+                        type="button"
+                        data-action="preset"
+                        data-preset="${item.key}"
+                        data-idx="${index}"
+                        class="btn-motion py-2 px-1.5 rounded-xl border-2 text-center leading-tight ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}"
+                      >
+                        <span class="block text-xs font-extrabold">${item.top}</span>
+                        <span class="block text-[10px] font-medium ${active ? 'text-indigo-100' : 'text-slate-400'}">${item.sub}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                ${plan.daysPreset === 'custom' ? `
+                  <div class="mt-2 grid grid-cols-2 gap-2">
+                    <div>
+                      <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Days (1–120)</span>
+                      <input
+                        type="number"
+                        data-action="custom-days"
+                        data-idx="${index}"
+                        min="1"
+                        max="120"
+                        value="${plan.customDays}"
+                        class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-indigo-600"
+                      />
+                    </div>
+                    <div>
+                      <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Class Format</span>
+                      <select
+                        data-action="pattern"
+                        data-idx="${index}"
+                        class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:border-indigo-600"
+                      >
+                        <option value="all-combined" ${plan.pattern === 'all-combined' ? 'selected' : ''}>All Combined (A+B)</option>
+                        <option value="last-5-weeks-combined" ${plan.pattern === 'last-5-weeks-combined' ? 'selected' : ''}>5 Combined (Last 5 Wks)</option>
+                        <option value="group-ab" ${plan.pattern === 'group-ab' ? 'selected' : ''}>Group A / Group B</option>
+                      </select>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Plan Name (Auto-set to Basic / Standard / Advance Plan, editable) -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Plan Name</label>
+                <input
+                  type="text"
+                  data-action="title"
+                  data-idx="${index}"
+                  value="${escapeHtml(plan.title)}"
+                  placeholder="Basic Plan / Standard Plan / Advance Plan"
+                  maxlength="50"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600"
+                />
+              </div>
+
+              <!-- Date Anchor Mode: Start Date OR Course End Date -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">
+                    ${isEndAnchor ? 'Target Course End Date' : 'Course Start Date'}
+                  </label>
+                  <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                    <button
+                      type="button"
+                      data-action="anchor"
+                      data-anchor="start"
+                      data-idx="${index}"
+                      class="px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${!isEndAnchor ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}"
+                    >
+                      Start Date
+                    </button>
+                    <button
+                      type="button"
+                      data-action="anchor"
+                      data-anchor="end"
+                      data-idx="${index}"
+                      class="px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${isEndAnchor ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}"
+                    >
+                      Course End Date
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="date"
+                    data-action="anchor-date"
+                    data-idx="${index}"
+                    value="${activeDateVal}"
+                    required
+                    class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600"
+                  />
+                  ${!isEndAnchor ? `
+                    <button type="button" data-action="next-monday" data-idx="${index}" class="shrink-0 px-2.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-indigo-600">
+                      Next Mon
+                    </button>
+                    <button type="button" data-action="preset-2027" data-idx="${index}" title="Set to 14 June 2027" class="shrink-0 px-2.5 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700">
+                      14 Jun '27
+                    </button>
+                  ` : ''}
+                </div>
+                ${warningText ? `<p class="mt-1.5 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">${warningText}</p>` : ''}
+              </div>
+
+              <!-- Weekly Schedule Mode -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Weekly Plan</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    data-action="mode"
+                    data-mode="mon-fri"
+                    data-idx="${index}"
+                    class="btn-motion py-2.5 px-3 rounded-xl border-2 text-xs font-bold text-center ${plan.mode === 'mon-fri' ? 'border-indigo-600 bg-indigo-50/60 text-indigo-700' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'}"
+                  >
+                    Mon – Fri (5d/wk)
+                  </button>
+                  <button
+                    type="button"
+                    data-action="mode"
+                    data-mode="mon-sat"
+                    data-idx="${index}"
+                    class="btn-motion py-2.5 px-3 rounded-xl border-2 text-xs font-bold text-center ${plan.mode === 'mon-sat' ? 'border-indigo-600 bg-indigo-50/60 text-indigo-700' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300'}"
+                  >
+                    Mon – Sat (6d/wk)
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          plansConfigContainer.appendChild(card);
+        });
+      }
+
+      // =========================================================
+      // SCHEDULE ENGINE: BIDIRECTIONAL (START DATE OR END DATE)
+      // + PLAN-SPECIFIC SESSION LABELS + HOLIDAY ADJUSTMENT
+      // =========================================================
+      function buildPlanSchedule(plan) {
+        const totalWorkingTarget = plan.daysPreset === 'custom'
+          ? parseInt(plan.customDays, 10)
+          : parseInt(plan.daysPreset, 10);
+
+        const isAllowedWeekday = (dow) => {
+          if (dow === 0) return false; // Sunday always off
+          if (plan.mode === 'mon-fri' && dow === 6) return false; // Saturday off in Mon-Fri
+          return true;
+        };
+
+        const isEndAnchor = plan.anchorType === 'end';
+        let effectiveStart = null;
+
+        if (isEndAnchor) {
+          // Walk backward from target Course End Date until we find `totalWorkingTarget` non-holiday working days
+          const backCursor = parseLocalDate(plan.endDate || plan.startDate);
+          let foundWorking = 0;
+          let safety = 0;
+
+          while (foundWorking < totalWorkingTarget && safety < 600) {
+            safety++;
+            const dow = backCursor.getDay();
+            if (isAllowedWeekday(dow)) {
+              const iso = toISODateString(backCursor);
+              if (!state.holidays[iso]) {
+                foundWorking++;
+                if (foundWorking === totalWorkingTarget) {
+                  effectiveStart = new Date(backCursor.getTime());
+                  break;
+                }
+              }
+            }
+            backCursor.setDate(backCursor.getDate() - 1);
+          }
+          if (!effectiveStart) {
+            effectiveStart = parseLocalDate(plan.endDate || plan.startDate);
+          }
+        } else {
+          effectiveStart = parseLocalDate(plan.startDate);
+        }
+
+        // Pass 1: Walk forward from `effectiveStart` to build chronological weeks and collect working/holiday entries
+        const cursor = new Date(effectiveStart.getTime());
+        const weeks = [];
+        let currentWeek = null;
+        let workingCount = 0;
+        let holidayCount = 0;
+        let safetyCounter = 0;
+
+        while (workingCount < totalWorkingTarget && safetyCounter < 600) {
+          safetyCounter++;
+          const dow = cursor.getDay();
+
+          if (isAllowedWeekday(dow)) {
+            if (!currentWeek || dow === 1) {
+              currentWeek = {
+                weekNumber: weeks.length + 1,
+                entries: []
+              };
+              weeks.push(currentWeek);
+            }
+
+            const iso = toISODateString(cursor);
+            const weekdayShort = SHORT_DAYS[dow];
+            const datePart = formatDayMonth(cursor);
+            const holidayName = state.holidays[iso];
+
+            if (holidayName) {
+              holidayCount++;
+              currentWeek.entries.push({
+                type: 'holiday',
+                isoDate: iso,
+                weekdayShort,
+                datePart,
+                holidayName,
+                rawDate: new Date(cursor.getTime())
+              });
+            } else {
+              workingCount++;
+              const dayNumPadded = String(workingCount).padStart(2, '0');
+
+              currentWeek.entries.push({
+                type: 'working',
+                isoDate: iso,
+                dayNumber: workingCount,
+                dayNumPadded,
+                weekdayShort,
+                datePart,
+                sessionLabel: '',
+                badgeStyle: 'groupA',
+                rawDate: new Date(cursor.getTime())
+              });
+            }
+          }
+
+          cursor.setDate(cursor.getDate() + 1);
+        }
+
+        // Pass 2: Assign Session Labels cleanly according to the plan's pattern
+        // Determine which dayNumbers get Combined Class if pattern === 'last-5-weeks-combined'
+        const combinedDayNumbers = new Set();
+        if (plan.pattern === 'last-5-weeks-combined') {
+          // Find the last working day of each week that has at least 1 working day
+          const lastWorkingDayPerWeek = [];
+          weeks.forEach((w) => {
+            const workingInWeek = w.entries.filter((e) => e.type === 'working');
+            if (workingInWeek.length > 0) {
+              lastWorkingDayPerWeek.push(workingInWeek[workingInWeek.length - 1].dayNumber);
+            }
+          });
+          // Strictly take the final 5 weeks (max 5 combined classes)
+          const targetWeeksLastDays = lastWorkingDayPerWeek.slice(-5);
+          targetWeeksLastDays.forEach((dayNum) => combinedDayNumbers.add(dayNum));
+        }
+
+        let combinedCounter = 0;
+        let groupCycleCounter = 0;
+
+        weeks.forEach((w) => {
+          w.entries.forEach((entry) => {
+            if (entry.type !== 'working') return;
+
+            if (plan.pattern === 'all-combined') {
+              // 20 Days (Basic Plan): Every working day is Combined Class 01 (A + B)..20 (A + B)
+              combinedCounter++;
+              const combPadded = String(combinedCounter).padStart(2, '0');
+              entry.sessionLabel = `Combined Class ${combPadded} (A + B)`;
+              entry.badgeStyle = 'combined';
+            } else if (plan.pattern === 'last-5-weeks-combined') {
+              // 35 Days (Standard Plan): Strictly 5 Combined Classes on the last working day of the final 5 weeks;
+              // all other working days strictly alternate Group A / Group B continuously across weeks.
+              if (combinedDayNumbers.has(entry.dayNumber)) {
+                combinedCounter++;
+                const combPadded = String(combinedCounter).padStart(2, '0');
+                entry.sessionLabel = `Combined Class ${combPadded} (A + B)`;
+                entry.badgeStyle = 'combined';
+              } else {
+                groupCycleCounter++;
+                const isGroupA = groupCycleCounter % 2 === 1;
+                entry.sessionLabel = isGroupA ? 'Group A' : 'Group B';
+                entry.badgeStyle = isGroupA ? 'groupA' : 'groupB';
+              }
+            } else {
+              // 40 Days (Advance Plan): Pure alternating Group A and Group B
+              const isGroupA = entry.dayNumber % 2 === 1;
+              entry.sessionLabel = isGroupA ? 'Group A' : 'Group B';
+              entry.badgeStyle = isGroupA ? 'groupA' : 'groupB';
+            }
+          });
+        });
+
+        const firstEntry = weeks[0]?.entries[0] || null;
+        const lastWeek = weeks[weeks.length - 1];
+        const lastEntry = lastWeek?.entries[lastWeek.entries.length - 1] || null;
+        const firstDate = firstEntry ? firstEntry.rawDate : effectiveStart;
+        const lastDate = lastEntry ? lastEntry.rawDate : effectiveStart;
+        const scheduleYear = firstDate.getFullYear();
+
+        const meta = getPresetMeta(plan.daysPreset);
+        const capacityNote = (plan.capacityNote && plan.capacityNote.trim())
+          ? plan.capacityNote.trim()
+          : meta.capacityNote;
+
+        return {
+          plan,
+          scheduleYear,
+          totalWorkingTarget,
+          holidayCount,
+          weeks,
+          firstDate,
+          lastDate,
+          capacityNote,
+          modeLabel: plan.mode === 'mon-fri' ? 'Mon–Fri' : 'Mon–Sat',
+          modeFullLabel: plan.mode === 'mon-fri' ? 'Monday–Friday' : 'Monday–Saturday'
+        };
+      }
+
+      function getActivePlans() {
+        if (state.reportMode === 'single') {
+          return [state.plans[0]];
+        }
+        return state.plans.filter((p) => p.enabled);
+      }
+
+      // =========================================================
+      // PAGE 2: RENDER HOLIDAY CHIPS & PLAN DETAILS
+      // =========================================================
+      function renderHolidaysBar() {
+        const sortedDates = Object.keys(state.holidays).sort();
+        if (sortedDates.length === 0) {
+          holidaysChipsWrapper.classList.add('hidden');
+          holidaysChipsList.innerHTML = '';
+          return;
+        }
+
+        holidaysChipsWrapper.classList.remove('hidden');
+        holidaysChipsList.innerHTML = '';
+
+        sortedDates.forEach((iso) => {
+          const dt = parseLocalDate(iso);
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold';
+          chip.innerHTML = `
+            <span>${formatDayMonth(dt)} (${SHORT_DAYS[dt.getDay()]}): <strong>${escapeHtml(state.holidays[iso])}</strong></span>
+            <button type="button" data-remove-holiday="${iso}" title="Remove Holiday" class="ml-0.5 w-4 h-4 rounded-full bg-amber-200/80 hover:bg-amber-300 text-amber-900 inline-flex items-center justify-center font-bold leading-none">
+              &times;
+            </button>
+          `;
+          holidaysChipsList.appendChild(chip);
+        });
+      }
+
+      function renderDetailsPage() {
+        const activePlans = getActivePlans();
+        const builtSchedules = activePlans.map(buildPlanSchedule);
+
+        if (!holidayDateInput.value && builtSchedules.length > 0) {
+          holidayDateInput.value = toISODateString(builtSchedules[0].firstDate);
+        }
+
+        renderHolidaysBar();
+
+        reportSummaryBadge.textContent = builtSchedules.length === 1
+          ? `${builtSchedules[0].plan.title} • ${builtSchedules[0].totalWorkingTarget} Days`
+          : `${builtSchedules.length} Plans Combined in 1 Report`;
+
+        reportPlansGrid.className = 'p-5 sm:p-7 grid gap-6 ';
+        if (builtSchedules.length === 1) {
+          reportPlansGrid.className += 'grid-cols-1';
+        } else if (builtSchedules.length === 2) {
+          reportPlansGrid.className += 'grid-cols-1 lg:grid-cols-2';
+        } else {
+          reportPlansGrid.className += 'grid-cols-1 lg:grid-cols-3';
+        }
+
+        reportPlansGrid.innerHTML = '';
+
+        builtSchedules.forEach((sched) => {
+          const planTitle = (sched.plan.title && sched.plan.title.trim())
+            ? sched.plan.title.trim()
+            : getPresetMeta(sched.plan.daysPreset).title;
+
+          const isEndAnchor = sched.plan.anchorType === 'end';
+          const planCol = document.createElement('div');
+          planCol.className = 'rounded-2xl border border-slate-200 bg-slate-50/40 overflow-hidden flex flex-col';
+
+          // Plan Header Card matching exact formal specification
+          const headerHtml = `
+            <div class="p-4 sm:p-5 bg-white border-b border-slate-200">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-600 text-white mb-1.5">
+                    ${sched.totalWorkingTarget} WORKING DAYS &bull; ${isEndAnchor ? 'END-DATE ANCHORED' : 'START-DATE ANCHORED'}
+                  </span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                    INTERNSHIP SCHEDULE &ndash; ${sched.scheduleYear} (${escapeHtml(planTitle)})
+                  </h3>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+                  ${sched.modeLabel}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 pt-3 border-t border-slate-100 text-xs">
+                <div>
+                  <span class="text-slate-400 block text-[10px] uppercase font-semibold">Duration</span>
+                  <strong class="text-slate-800">${sched.totalWorkingTarget} Working Days</strong>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[10px] uppercase font-semibold">Working Days</span>
+                  <strong class="text-slate-800">${sched.modeFullLabel}</strong>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[10px] uppercase font-semibold">
+                    Start ${isEndAnchor && sched.holidayCount > 0 ? `<span class="text-amber-600">(-${sched.holidayCount}d Shift)</span>` : ''}
+                  </span>
+                  <strong class="text-slate-800">${formatLongDate(sched.firstDate)}</strong>
+                </div>
+                <div>
+                  <span class="text-slate-400 block text-[10px] uppercase font-semibold">
+                    End ${!isEndAnchor && sched.holidayCount > 0 ? `<span class="text-amber-600">(+${sched.holidayCount}d Ext.)</span>` : ''}
+                  </span>
+                  <strong class="text-slate-800">${formatLongDate(sched.lastDate)}</strong>
+                </div>
+              </div>
+
+              <div class="mt-3 px-3 py-1.5 rounded-lg bg-emerald-50/80 border border-emerald-200/80 text-[11px] font-semibold text-emerald-800 flex items-center gap-1.5">
+                <span class="text-emerald-600 font-extrabold">&#10003;</span>
+                <span>${escapeHtml(sched.capacityNote)}</span>
+              </div>
+            </div>
+          `;
+
+          const weeksWrap = document.createElement('div');
+          weeksWrap.className = builtSchedules.length === 1
+            ? 'p-4 grid grid-cols-1 md:grid-cols-2 gap-4'
+            : 'p-3.5 space-y-3.5 flex-1';
+
+          sched.weeks.forEach((week) => {
+            const weekCard = document.createElement('div');
+            weekCard.className = 'rounded-xl border border-slate-200 bg-white overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]';
+
+            const weekHeader = document.createElement('div');
+            weekHeader.className = 'px-3.5 py-2 bg-slate-900 text-white text-[11px] font-extrabold tracking-wider uppercase flex items-center justify-between';
+            weekHeader.innerHTML = `
+              <span>WEEK ${week.weekNumber}</span>
+              <span class="text-slate-300 font-medium text-[10px]">${week.entries.filter(e => e.type === 'working').length} Working Days</span>
+            `;
+
+            const rowsContainer = document.createElement('div');
+            rowsContainer.className = 'divide-y divide-slate-100';
+
+            week.entries.forEach((entry) => {
+              const row = document.createElement('div');
+
+              if (entry.type === 'holiday') {
+                row.className = 'px-3.5 py-2 bg-amber-50/90 flex items-center justify-between gap-2 text-xs';
+                row.innerHTML = `
+                  <div class="font-semibold text-amber-950 leading-snug">
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-amber-200/90 text-amber-950 font-extrabold text-[10px] uppercase mr-1">Holiday</span>
+                    <span>${entry.weekdayShort} (${entry.datePart}) &ndash; <strong>${escapeHtml(entry.holidayName)}</strong></span>
+                  </div>
+                  <button
+                    type="button"
+                    data-remove-holiday="${entry.isoDate}"
+                    title="Remove Holiday"
+                    class="shrink-0 text-[11px] font-bold text-amber-800 hover:text-red-700 px-1.5 py-0.5 rounded hover:bg-amber-200/60"
+                  >
+                    &times;
+                  </button>
+                `;
+              } else {
+                let badgeClass = 'bg-blue-50 text-blue-700 border-blue-200';
+                if (entry.badgeStyle === 'groupB') {
+                  badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                } else if (entry.badgeStyle === 'combined') {
+                  badgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+                }
+
+                row.className = 'group px-3.5 py-2 hover:bg-slate-50 flex items-center justify-between gap-2 text-xs transition-colors';
+                row.innerHTML = `
+                  <span class="text-slate-800 font-medium leading-snug">
+                    <strong class="font-bold text-slate-900">Day ${entry.dayNumPadded}</strong> &ndash; ${entry.weekdayShort} (${entry.datePart})
+                  </span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${badgeClass}">
+                      ${entry.sessionLabel}
+                    </span>
+                    <button
+                      type="button"
+                      data-mark-holiday="${entry.isoDate}"
+                      data-mark-label="${entry.weekdayShort}, ${entry.datePart}"
+                      title="Mark this date as a holiday"
+                      class="opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity px-1.5 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold"
+                    >
+                      + Holiday
+                    </button>
+                  </div>
+                `;
+              }
+
+              rowsContainer.appendChild(row);
+            });
+
+            weekCard.appendChild(weekHeader);
+            weekCard.appendChild(rowsContainer);
+            weeksWrap.appendChild(weekCard);
+          });
+
+          planCol.innerHTML = headerHtml;
+          planCol.appendChild(weeksWrap);
+          reportPlansGrid.appendChild(planCol);
+        });
+      }
+
+      // =========================================================
+      // HIGH-RESOLUTION A4 CANVAS RENDERER (1654 x 2339 px)
+      // Dynamically adapts to 1, 2, or 3 Plans + Combined Class Labels
+      // =========================================================
+      // HIGH-RESOLUTION 300 DPI A4 CANVAS RENDERER (2480 x 3508 px)
+      // Uses pure system sans-serif fonts (zero CORS/taint risk),
+      // high-contrast dark ink on pure white, and large readable
+      // typography optimized for physical A4 office printouts.
+      // =========================================================
+      function renderA4Canvas() {
+        const activePlans = getActivePlans();
+        const schedules = activePlans.map(buildPlanSchedule);
+        const numPlans = schedules.length;
+
+        const W = 2480;
+        const H = 3508;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const FONT = 'Arial, Helvetica, sans-serif';
+
+        // Crisp pure white background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer print margin frame
+        const margin = 84;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(margin - 18, margin - 18, W - (margin - 18) * 2, H - (margin - 18) * 2);
+
+        // Top Banner Header (High-contrast print banner)
+        const bannerY = margin;
+        const bannerH = 154;
+        ctx.fillStyle = '#0f172a';
+        roundRect(ctx, margin, bannerY, W - margin * 2, bannerH, 16, true, false);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 54px ${FONT}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('INTERNSHIP PROGRAMME SCHEDULE', margin + 40, bannerY + 56);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = `600 28px ${FONT}`;
+        const subText = numPlans === 1
+          ? `Official Batch Timetable  •  ${schedules[0].plan.title} (${schedules[0].totalWorkingTarget} Working Days)`
+          : `Official Combined Batch Timetable  •  ${numPlans} Internship Plans`;
+        ctx.fillText(subText, margin + 40, bannerY + 114);
+
+        // Right badge inside banner
+        const holidayKeys = Object.keys(state.holidays);
+        const badgeLabel = holidayKeys.length > 0
+          ? `${holidayKeys.length} Holiday${holidayKeys.length > 1 ? 's' : ''} Applied`
+          : 'A4 Print Edition';
+        ctx.font = `700 26px ${FONT}`;
+        const badgeW = ctx.measureText(badgeLabel).width + 44;
+        ctx.fillStyle = holidayKeys.length > 0 ? '#f59e0b' : '#1e293b';
+        roundRect(ctx, W - margin - 40 - badgeW, bannerY + 46, badgeW, 60, 12, true, false);
+        ctx.fillStyle = holidayKeys.length > 0 ? '#0f172a' : '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeLabel, W - margin - 40 - badgeW / 2, bannerY + 77);
+        ctx.textAlign = 'left';
+
+        // Footer coordinates (reserved cleanly at bottom)
+        const footerH = 82;
+        const footerY = H - margin - footerH;
+
+        // Available vertical space for plans
+        const contentTop = bannerY + bannerH + 34;
+        const contentBottom = footerY - 26;
+        const availH = contentBottom - contentTop;
+
+        const colGap = numPlans === 1 ? 0 : 34;
+        const totalContentW = W - margin * 2;
+        const colW = (totalContentW - colGap * (numPlans - 1)) / numPlans;
+
+        // Render each Plan column
+        schedules.forEach((sched, idx) => {
+          const colX = margin + idx * (colW + colGap);
+          const planTitle = (sched.plan.title && sched.plan.title.trim())
+            ? sched.plan.title.trim()
+            : getPresetMeta(sched.plan.daysPreset).title;
+
+          // Plan outer card
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 3;
+          roundRect(ctx, colX, contentTop, colW, availH, 16, true, true);
+
+          // Plan header block
+          const pHeaderH = numPlans === 1 ? 210 : 230;
+          ctx.fillStyle = '#f1f5f9';
+          roundRectTop(ctx, colX + 2, contentTop + 2, colW - 4, pHeaderH, 14);
+
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(colX, contentTop + pHeaderH);
+          ctx.lineTo(colX + colW, contentTop + pHeaderH);
+          ctx.stroke();
+
+          const padX = numPlans === 1 ? 34 : 24;
+          let curY = contentTop + 38;
+
+          // Plan Title
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `800 ${numPlans === 1 ? 38 : (numPlans === 2 ? 31 : 26)}px ${FONT}`;
+          drawTruncatedText(
+            ctx,
+            `INTERNSHIP SCHEDULE – ${sched.scheduleYear} (${planTitle})`,
+            colX + padX,
+            curY,
+            colW - padX * 2
+          );
+
+          curY += numPlans === 1 ? 46 : 44;
+          ctx.fillStyle = '#1e293b';
+          ctx.font = `700 ${numPlans === 1 ? 27 : 22}px ${FONT}`;
+          drawTruncatedText(
+            ctx,
+            `Duration: ${sched.totalWorkingTarget} Working Days  |  ${sched.modeFullLabel}`,
+            colX + padX,
+            curY,
+            colW - padX * 2
+          );
+
+          curY += numPlans === 1 ? 40 : 38;
+          ctx.fillStyle = '#334155';
+          ctx.font = `600 ${numPlans === 1 ? 26 : 21}px ${FONT}`;
+          drawTruncatedText(
+            ctx,
+            `Start: ${formatLongDate(sched.firstDate)}   •   End: ${formatLongDate(sched.lastDate)}`,
+            colX + padX,
+            curY,
+            colW - padX * 2
+          );
+
+          curY += numPlans === 1 ? 42 : 40;
+          ctx.fillStyle = '#065f46';
+          ctx.font = `700 ${numPlans === 1 ? 24 : 20}px ${FONT}`;
+          drawTruncatedText(
+            ctx,
+            `✓ ${sched.capacityNote}`,
+            colX + padX,
+            curY,
+            colW - padX * 2
+          );
+
+          // Weeks Area inside Plan Card
+          const weeksAreaTop = contentTop + pHeaderH + 22;
+          const weeksAreaH = availH - pHeaderH - 42;
+          const weeksAreaW = colW - padX * 2;
+
+          // Use 2 sub-columns for weeks when rendering a single plan so text is huge & ultra-clear
+          const subCols = numPlans === 1 ? 2 : 1;
+          const subColGap = numPlans === 1 ? 28 : 0;
+          const subColW = (weeksAreaW - subColGap * (subCols - 1)) / subCols;
+
+          // Split weeks across subCols balanced by total row weight
+          const buckets = Array.from({ length: subCols }, () => ({ weeks: [], weight: 0 }));
+          sched.weeks.forEach((w) => {
+            const wWeight = 1.55 + w.entries.length;
+            let minIdx = 0;
+            for (let b = 1; b < buckets.length; b++) {
+              if (buckets[b].weight < buckets[minIdx].weight) minIdx = b;
+            }
+            buckets[minIdx].weeks.push(w);
+            buckets[minIdx].weight += wWeight;
+          });
+
+          const maxWeight = Math.max(...buckets.map((b) => b.weight), 1);
+          const weekGap = 14;
+          const maxWeeksInBucket = Math.max(...buckets.map((b) => b.weeks.length), 1);
+          const usableH = weeksAreaH - (maxWeeksInBucket - 1) * weekGap;
+          const unitH = Math.min(usableH / maxWeight, numPlans === 1 ? 54 : 46);
+
+          buckets.forEach((bucket, bIdx) => {
+            const bx = colX + padX + bIdx * (subColW + subColGap);
+            let by = weeksAreaTop;
+
+            bucket.weeks.forEach((week) => {
+              const headerH = Math.max(34, unitH * 1.15);
+              const rowH = Math.max(30, unitH * 0.96);
+              const boxH = headerH + week.entries.length * rowH;
+
+              // Week card border
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 2;
+              roundRect(ctx, bx, by, subColW, boxH, 10, true, true);
+
+              // Week header bar
+              ctx.fillStyle = '#0f172a';
+              roundRectTop(ctx, bx, by, subColW, headerH, 10);
+
+              const headerFontSize = Math.max(19, Math.min(25, Math.round(headerH * 0.56)));
+              ctx.fillStyle = '#ffffff';
+              ctx.font = `800 ${headerFontSize}px ${FONT}`;
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`WEEK ${week.weekNumber}`, bx + 16, by + headerH / 2 + 1);
+
+              // Week rows
+              let ry = by + headerH;
+              const rowFontSize = Math.max(18, Math.min(25, Math.round(rowH * 0.56)));
+
+              week.entries.forEach((entry, eIdx) => {
+                if (eIdx > 0) {
+                  ctx.strokeStyle = '#e2e8f0';
+                  ctx.lineWidth = 1.5;
+                  ctx.beginPath();
+                  ctx.moveTo(bx, ry);
+                  ctx.lineTo(bx + subColW, ry);
+                  ctx.stroke();
+                }
+
+                if (entry.type === 'holiday') {
+                  ctx.fillStyle = '#fef3c7';
+                  ctx.fillRect(bx + 2, ry + 1, subColW - 4, rowH - 2);
+
+                  ctx.fillStyle = '#92400e';
+                  ctx.font = `800 ${rowFontSize}px ${FONT}`;
+                  const holLine = `HOLIDAY – ${entry.weekdayShort} (${entry.datePart}) – ${entry.holidayName}`;
+                  drawTruncatedText(ctx, holLine, bx + 16, ry + rowH / 2 + 1, subColW - 32);
+                } else {
+                  if (eIdx % 2 === 1) {
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(bx + 2, ry + 1, subColW - 4, rowH - 2);
+                  }
+
+                  // Left text: Day 01 – Mon (14 Jun)
+                  const leftText = `Day ${entry.dayNumPadded} – ${entry.weekdayShort} (${entry.datePart})`;
+                  ctx.fillStyle = '#0f172a';
+                  ctx.font = `700 ${rowFontSize}px ${FONT}`;
+                  ctx.fillText(leftText, bx + 16, ry + rowH / 2 + 1);
+
+                  // Right Session Pill (Group A / Group B / Combined Class)
+                  const pillFontSize = Math.max(16, rowFontSize - 2);
+                  ctx.font = `800 ${pillFontSize}px ${FONT}`;
+                  const pillText = entry.sessionLabel;
+                  const pillW = ctx.measureText(pillText).width + 24;
+                  const pillH = Math.max(24, rowH - 10);
+                  const pillX = bx + subColW - 14 - pillW;
+                  const pillY = ry + (rowH - pillH) / 2;
+
+                  if (entry.badgeStyle === 'combined') {
+                    ctx.fillStyle = '#f3e8ff';
+                    ctx.strokeStyle = '#a855f7';
+                  } else if (entry.badgeStyle === 'groupB') {
+                    ctx.fillStyle = '#d1fae5';
+                    ctx.strokeStyle = '#10b981';
+                  } else {
+                    ctx.fillStyle = '#dbeafe';
+                    ctx.strokeStyle = '#3b82f6';
+                  }
+                  ctx.lineWidth = 1.5;
+                  roundRect(ctx, pillX, pillY, pillW, pillH, 6, true, true);
+
+                  ctx.fillStyle = entry.badgeStyle === 'combined'
+                    ? '#581c87'
+                    : (entry.badgeStyle === 'groupB' ? '#065f46' : '#1e3a8a');
+                  ctx.textAlign = 'center';
+                  ctx.fillText(pillText, pillX + pillW / 2, ry + rowH / 2 + 1);
+                  ctx.textAlign = 'left';
+                }
+
+                ry += rowH;
+              });
+
+              by += boxH + weekGap;
+            });
+          });
+        });
+
+        // Bottom Footer Bar
+        ctx.fillStyle = '#f1f5f9';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        roundRect(ctx, margin, footerY, W - margin * 2, footerH, 12, true, true);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = `600 25px ${FONT}`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Internship Programme Schedule  •  A4 Printable Report', margin + 32, footerY + footerH / 2);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 28px ${FONT}`;
+        ctx.textAlign = 'right';
+        ctx.fillText('Made by Darpan Sukla', W - margin - 32, footerY + footerH / 2);
+        ctx.textAlign = 'left';
+
+        return canvas;
+      }
+
+      // Canvas Drawing Utilities
+      function drawTruncatedText(ctx, text, x, y, maxWidth) {
+        if (ctx.measureText(text).width <= maxWidth) {
+          ctx.fillText(text, x, y);
+          return;
+        }
+        let truncated = text;
+        while (truncated.length > 3 && ctx.measureText(truncated + '…').width > maxWidth) {
+          truncated = truncated.slice(0, -1);
+        }
+        ctx.fillText(truncated + '…', x, y);
+      }
+
+      function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        if (fill) ctx.fill();
+        if (stroke) ctx.stroke();
+      }
+
+      function roundRectTop(ctx, x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height);
+        ctx.lineTo(x, y + height);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================
+      // NAVIGATION & EXPORT ACTIONS
+      // =========================================================
+      function navigateTo(view) {
+        if (view === 'details') {
+          const active = getActivePlans();
+          if (active.length === 0) {
+            showToast('Please include at least 1 plan in the report.', 'error');
+            return;
+          }
+          renderDetailsPage();
+          pageSetup.classList.add('hidden');
+          pageDetails.classList.remove('hidden');
+          stepBadge.textContent = 'Step 2 of 2 • Report & Holidays';
+          stepBadge.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          pageDetails.classList.add('hidden');
+          pageSetup.classList.remove('hidden');
+          stepBadge.textContent = 'Step 1 of 2 • Configure Plans';
+          stepBadge.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+          renderSetupCards();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      async function handleDownloadA4() {
+        btnDownloadA4.disabled = true;
+        downloadIcon.classList.add('hidden');
+        downloadSpinner.classList.remove('hidden');
+        downloadBtnText.textContent = 'Generating A4 PNG...';
+
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 40));
+          const canvas = renderA4Canvas();
+          const dataUrl = canvas.toDataURL('image/png');
+
+          const activePlans = getActivePlans();
+          const fileSlug = activePlans.length === 1
+            ? activePlans[0].title.replace(/[^a-z0-9]+/gi, '-')
+            : 'All-3-Plans';
+          const fileName = `Internship-Schedule-${fileSlug}-A4.png`;
+
+          // Populate A4 Preview & Save Modal (works reliably even in sandboxed iframes)
+          a4PreviewImg.src = dataUrl;
+          modalDirectDownloadLink.href = dataUrl;
+          modalDirectDownloadLink.download = fileName;
+          a4PreviewModal.classList.remove('hidden');
+
+          // Also trigger automatic browser download
+          const link = document.createElement('a');
+          link.href = dataUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          showToast('A4 PNG generated! Ready to print or save.', 'success');
+        } catch (err) {
+          console.error('A4 Export Error:', err);
+          showToast('Export encountered an issue: ' + (err.message || 'Please use Print A4'), 'error');
+        } finally {
+          btnDownloadA4.disabled = false;
+          downloadIcon.classList.remove('hidden');
+          downloadSpinner.classList.add('hidden');
+          downloadBtnText.textContent = 'Download A4 Image (PNG)';
+        }
+      }
+
+      function handlePrintA4() {
+        try {
+          const canvas = renderA4Canvas();
+          const printImg = document.getElementById('print-a4-image');
+          printImg.src = canvas.toDataURL('image/png');
+          setTimeout(() => {
+            window.print();
+          }, 120);
+        } catch (err) {
+          window.print();
+        }
+      }
+
+      // =========================================================
+      // EVENT LISTENERS
+      // =========================================================
+      plansConfigContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const idx = parseInt(btn.dataset.idx, 10);
+        const targetPlans = state.reportMode === 'multi' ? state.plans : [state.plans[0]];
+        const plan = targetPlans[idx];
+        if (!plan) return;
+
+        if (action === 'preset') {
+          const preset = btn.dataset.preset;
+          plan.daysPreset = preset;
+          if (preset !== 'custom') {
+            const meta = getPresetMeta(preset);
+            plan.title = meta.title;
+            plan.pattern = meta.pattern;
+            plan.capacityNote = meta.capacityNote;
+          }
+          saveState();
+          renderSetupCards();
+        } else if (action === 'mode') {
+          plan.mode = btn.dataset.mode;
+          saveState();
+          renderSetupCards();
+        } else if (action === 'anchor') {
+          const newAnchor = btn.dataset.anchor;
+          if (newAnchor === 'end' && plan.anchorType !== 'end') {
+            const sched = buildPlanSchedule(plan);
+            plan.endDate = toISODateString(sched.lastDate);
+          }
+          plan.anchorType = newAnchor;
+          saveState();
+          renderSetupCards();
+        } else if (action === 'next-monday') {
+          plan.anchorType = 'start';
+          plan.startDate = getUpcomingMonday();
+          saveState();
+          renderSetupCards();
+        } else if (action === 'preset-2027') {
+          plan.anchorType = 'start';
+          plan.startDate = '2027-06-14';
+          saveState();
+          renderSetupCards();
+        }
+      });
+
+      plansConfigContainer.addEventListener('change', (e) => {
+        const el = e.target;
+        const action = el.dataset.action;
+        const idx = parseInt(el.dataset.idx, 10);
+        const targetPlans = state.reportMode === 'multi' ? state.plans : [state.plans[0]];
+        const plan = targetPlans[idx];
+        if (!plan) return;
+
+        if (action === 'toggle-enabled') {
+          plan.enabled = el.checked;
+          saveState();
+          renderSetupCards();
+        } else if (action === 'anchor-date') {
+          if (el.value) {
+            if (plan.anchorType === 'end') {
+              plan.endDate = el.value;
+            } else {
+              plan.startDate = el.value;
+            }
+            saveState();
+            renderSetupCards();
+          }
+        } else if (action === 'custom-days') {
+          const val = parseInt(el.value, 10);
+          if (!Number.isNaN(val) && val >= 1 && val <= 120) {
+            plan.customDays = val;
+            saveState();
+          }
+        } else if (action === 'pattern') {
+          plan.pattern = el.value;
+          saveState();
+          renderSetupCards();
+        } else if (action === 'title') {
+          plan.title = el.value;
+          saveState();
+        }
+      });
+
+      plansConfigContainer.addEventListener('input', (e) => {
+        const el = e.target;
+        const idx = parseInt(el.dataset.idx, 10);
+        const targetPlans = state.reportMode === 'multi' ? state.plans : [state.plans[0]];
+        const plan = targetPlans[idx];
+        if (!plan) return;
+
+        if (el.dataset.action === 'title') {
+          plan.title = el.value;
+          saveState();
+        } else if (el.dataset.action === 'custom-days') {
+          const val = parseInt(el.value, 10);
+          if (!Number.isNaN(val) && val >= 1 && val <= 120) {
+            plan.customDays = val;
+            saveState();
+          }
+        }
+      });
+
+      btnModeSingle.addEventListener('click', () => {
+        state.reportMode = 'single';
+        saveState();
+        renderSetupCards();
+      });
+
+      btnModeMulti.addEventListener('click', () => {
+        state.reportMode = 'multi';
+        saveState();
+        renderSetupCards();
+      });
+
+      btnAutofill3.addEventListener('click', () => {
+        const anchorStart = state.plans[0]?.startDate || getUpcomingMonday();
+        state.plans = createDefaultPlans(anchorStart);
+        state.reportMode = 'multi';
+        saveState();
+        renderSetupCards();
+        showToast('Reset to Basic (20d), Standard (35d), and Advance (40d) plans.', 'info');
+      });
+
+      btnSyncDates3.addEventListener('click', () => {
+        const base = state.plans[0];
+        if (!base) return;
+        state.plans.forEach((p, i) => {
+          if (i === 0) return;
+          p.anchorType = base.anchorType;
+          p.startDate = base.startDate;
+          p.endDate = base.endDate;
+        });
+        saveState();
+        renderSetupCards();
+        showToast('Synced date settings across all 3 plans.', 'info');
+      });
+
+      setupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const activePlans = getActivePlans();
+        if (activePlans.length === 0) {
+          showToast('Please enable at least 1 plan to generate the report.', 'error');
+          return;
+        }
+
+        for (const p of activePlans) {
+          const dateVal = p.anchorType === 'end' ? p.endDate : p.startDate;
+          if (!dateVal) {
+            showToast(`Please select a valid date for ${p.title || 'your plan'}.`, 'error');
+            return;
+          }
+          if (p.daysPreset === 'custom') {
+            const cDays = parseInt(p.customDays, 10);
+            if (Number.isNaN(cDays) || cDays < 1 || cDays > 120) {
+              showToast('Custom working days must be between 1 and 120.', 'error');
+              return;
+            }
+          }
+        }
+
+        saveState();
+        navigateTo('details');
+      });
+
+      btnBack.addEventListener('click', () => {
+        navigateTo('setup');
+      });
+
+      addHolidayForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const iso = holidayDateInput.value;
+        const name = holidayNameInput.value.trim();
+
+        if (!iso) {
+          showToast('Please select a holiday date.', 'error');
+          return;
+        }
+        if (!name) {
+          showToast('Please type a holiday name.', 'error');
+          return;
+        }
+
+        state.holidays[iso] = name;
+        saveState();
+        holidayNameInput.value = '';
+        renderDetailsPage();
+        showToast(`Added holiday "${name}" — schedule automatically adjusted.`, 'success');
+      });
+
+      function handleRemoveHolidayClick(e) {
+        const btn = e.target.closest('button[data-remove-holiday]');
+        if (!btn) return;
+        const iso = btn.dataset.removeHoliday;
+        if (state.holidays[iso]) {
+          const removedName = state.holidays[iso];
+          delete state.holidays[iso];
+          saveState();
+          renderDetailsPage();
+          showToast(`Removed holiday "${removedName}" — schedule updated.`, 'info');
+        }
+      }
+
+      holidaysChipsList.addEventListener('click', handleRemoveHolidayClick);
+
+      reportPlansGrid.addEventListener('click', (e) => {
+        const removeBtn = e.target.closest('button[data-remove-holiday]');
+        if (removeBtn) {
+          handleRemoveHolidayClick(e);
+          return;
+        }
+
+        const markBtn = e.target.closest('button[data-mark-holiday]');
+        if (markBtn) {
+          modalTargetIso = markBtn.dataset.markHoliday;
+          modalDateLabel.textContent = `${markBtn.dataset.markLabel} (${modalTargetIso})`;
+          modalHolidayName.value = '';
+          holidayModal.classList.remove('hidden');
+          setTimeout(() => modalHolidayName.focus(), 50);
+        }
+      });
+
+      function closeHolidayModal() {
+        holidayModal.classList.add('hidden');
+        modalTargetIso = '';
+      }
+
+      modalCloseX.addEventListener('click', closeHolidayModal);
+      modalCancelBtn.addEventListener('click', closeHolidayModal);
+      holidayModal.addEventListener('click', (e) => {
+        if (e.target === holidayModal) closeHolidayModal();
+      });
+
+      modalHolidayForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = modalHolidayName.value.trim();
+        if (!modalTargetIso || !name) return;
+
+        state.holidays[modalTargetIso] = name;
+        saveState();
+        closeHolidayModal();
+        renderDetailsPage();
+        showToast(`Marked as "${name}" — schedule automatically adjusted.`, 'success');
+      });
+
+      // Export & Print Buttons
+      btnDownloadA4.addEventListener('click', handleDownloadA4);
+      btnPrint.addEventListener('click', handlePrintA4);
+
+      a4ModalCloseBtn.addEventListener('click', () => {
+        a4PreviewModal.classList.add('hidden');
+      });
+      a4PreviewModal.addEventListener('click', (e) => {
+        if (e.target === a4PreviewModal) {
+          a4PreviewModal.classList.add('hidden');
+        }
+      });
+      modalPrintNowBtn.addEventListener('click', () => {
+        a4PreviewModal.classList.add('hidden');
+        handlePrintA4();
+      });
+
+      // Initialize
+      loadState();
+      renderSetupCards();
+    })();
+  </script>
+</body>
+</html>
